@@ -14,6 +14,11 @@ extern "C" {
 esp_err_t app_display_init(esp_gsp_esp_lcd_config_t *out_config);
 esp_err_t app_display_start_orientation(esp_gsp_handle_t ui);
 
+/** Start the background gauge sampler once at boot. */
+esp_err_t app_display_start_battery(void);
+/** Read the cached charge percentage, or -1 if unavailable. */
+int app_display_battery_percent(void);
+
 #ifdef __cplusplus
 }
 #endif

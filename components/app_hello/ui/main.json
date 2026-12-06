@@ -6,14 +6,20 @@
     {"type":"label","parent":-1,"x":65,"y":22,"w":220,"h":33,"text":"BTC / USD","name":"pair","bind":"pair","font_charset":"BTCUSD /","font_size":23,"fg_color":"#F3F4F2","font":"fonts/DejaVuSans-Bold.ttf"},
     {"type":"button","parent":-1,"x":400,"y":17,"w":60,"h":46,"radius":7,"bg_color":"#151719","name":"refresh","callback":"refresh"},
     {"type":"label","parent":2,"x":0,"y":0,"w":60,"h":46,"text":"\u21bb","font_size":28,"fg_color":"#F3F4F2","text_align":"center"},
-    {"type":"label","parent":-1,"x":0,"y":64,"w":480,"h":145,"text":"--","name":"price","bind":"price","font_charset":"0123456789,-","font_size":150,"fg_color":"#F3F4F2","font":"fonts/tenby-five.otf","text_align":"center"},
+    {"type":"label","parent":-1,"x":0,"y":64,"w":480,"h":145,"text":"--","name":"price","bind":"price","font_charset":"0123456789,-","font_size":115,"fg_color":"#F3F4F2","font":"fonts/jet-set.ttf","text_align":"center"},
     {"type":"label","parent":-1,"x":0,"y":200,"w":185,"h":28,"text":"--","name":"change","bind":"change","font_charset":"0123456789H+-.% ","font_size":19,"fg_color":"#61E6A1","font":"fonts/DejaVuSans-Bold.ttf"},
     {"type":"button","parent":-1,"x":414,"y":195,"w":66,"h":33,"radius":7,"bg_color":"#151719","name":"period_button","callback":"cycle_period"},
     {"type":"label","parent":6,"x":0,"y":0,"w":66,"h":33,"text":"24H","name":"period","bind":"period","font_charset":"24H1WY","font_size":17,"fg_color":"#F3F4F2","text_align":"center"},
     {"type":"image","parent":-1,"x":0,"y":231,"w":480,"h":165,"image":"plot.png","name":"chart","bind":"chart","bind_target":"resource"},
     {"type":"label","parent":-1,"x":0,"y":401,"w":190,"h":30,"text":"LO --","name":"low","bind":"low","font_charset":"LO 0123456789$,-","font_size":18,"fg_color":"#F3F4F2"},
     {"type":"label","parent":-1,"x":290,"y":401,"w":190,"h":30,"text":"HI --","name":"high","bind":"high","font_charset":"HI 0123456789$,-","font_size":18,"fg_color":"#F3F4F2","text_align":"right"},
-    {"type":"label","parent":-1,"x":22,"y":448,"w":210,"h":20,"text":"NO QUOTE YET","name":"updated","bind":"updated","font_charset":"ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789: ","font_size":14,"fg_color":"#9AB0A6"},
-    {"type":"label","parent":-1,"x":306,"y":448,"w":152,"h":20,"text":"CONNECTING","name":"status","bind":"status","font_charset":"ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789 -","font_size":14,"fg_color":"#9AB0A6","text_align":"right"}
+    {"type":"label","parent":-1,"x":42,"y":448,"w":210,"h":20,"text":"NO QUOTE YET","name":"updated","bind":"updated","font_charset":"ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789: ","font_size":14,"fg_color":"#9AB0A6"},
+    {"type":"rect","parent":-1,"x":24,"y":453,"w":10,"h":10,"radius":5,"name":"status","bind":"status","bind_target":"color","bg_color":"#F2CA55"},
+    {"type":"rect","parent":-1,"x":419,"y":450,"w":32,"h":16,"radius":3,"bg_color":"#000000","border_width":1,"border_color":"#9AB0A6"},
+    {"type":"rect","parent":-1,"x":451,"y":454,"w":3,"h":8,"radius":1,"bg_color":"#9AB0A6"},
+    {"type":"rect","parent":-1,"x":422,"y":453,"w":5,"h":10,"name":"battery_1","bind":"battery_1","bind_target":"color","bg_color":"#000000"},
+    {"type":"rect","parent":-1,"x":429,"y":453,"w":5,"h":10,"name":"battery_2","bind":"battery_2","bind_target":"color","bg_color":"#000000"},
+    {"type":"rect","parent":-1,"x":436,"y":453,"w":5,"h":10,"name":"battery_3","bind":"battery_3","bind_target":"color","bg_color":"#000000"},
+    {"type":"rect","parent":-1,"x":443,"y":453,"w":5,"h":10,"name":"battery_4","bind":"battery_4","bind_target":"color","bg_color":"#000000"}
   ]
 }

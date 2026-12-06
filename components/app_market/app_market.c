@@ -111,6 +111,7 @@ static esp_err_t start_wifi(void)
     mbedtls_platform_zeroize(config, sizeof(*config));
     free(config);
     if (err == ESP_OK) err = esp_wifi_start();
+    if (err == ESP_OK) ESP_ERROR_CHECK_WITHOUT_ABORT(esp_wifi_set_ps(WIFI_PS_MIN_MODEM));
     if (err != ESP_OK) {
         if (ip_registered) esp_event_handler_unregister(IP_EVENT, IP_EVENT_STA_GOT_IP, network_event);
         if (disconnect_registered) esp_event_handler_unregister(WIFI_EVENT, WIFI_EVENT_STA_DISCONNECTED, network_event);
@@ -364,6 +365,8 @@ esp_err_t app_market_start(ticker_source_t *source)
         if (market.snapshots) vQueueDelete(market.snapshots);
         return ESP_ERR_NO_MEM;
     }
-    *source = (ticker_source_t){read_snapshot, request_refresh, select_period};
+    *source = (ticker_source_t){
+        .read = read_snapshot, .refresh = request_refresh, .select_period = select_period,
+    };
     return ESP_OK;
 }

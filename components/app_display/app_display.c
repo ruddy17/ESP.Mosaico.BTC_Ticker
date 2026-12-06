@@ -3,8 +3,10 @@
 #include "app_display.h"
 
 #include <math.h>
+#include <stdatomic.h>
 
 #include "app_config.h"
+#include "bsp/battery.h"
 #include "bsp/esp_mosaico.h"
 #include "bsp/imu.h"
 #include "esp_check.h"
@@ -20,7 +22,42 @@ enum {
     ORIENTATION_STABLE_SAMPLES = 4,
     ORIENTATION_PAUSE_TIMEOUT_MS = 500,
     ORIENTATION_STACK_BYTES = 4096,
+    BATTERY_SAMPLE_MS = 30000,
+    BATTERY_STACK_BYTES = 4096,
+    BATTERY_UNKNOWN = -1,
 };
+
+static atomic_int battery_percent = BATTERY_UNKNOWN;
+
+static void battery_task(void *context)
+{
+    (void)context;
+    esp_err_t err = bsp_battery_init();
+    if (err != ESP_OK) {
+        ESP_LOGW(TAG, "battery gauge unavailable: %s", esp_err_to_name(err));
+        vTaskDelete(NULL);
+        return;
+    }
+    for (;;) {
+        bsp_battery_status_t battery;
+        err = bsp_battery_read(&battery);
+        const int percent = err == ESP_OK && battery.state_of_charge <= 100 ?
+                            battery.state_of_charge : BATTERY_UNKNOWN;
+        atomic_store_explicit(&battery_percent, percent, memory_order_relaxed);
+        vTaskDelay(pdMS_TO_TICKS(BATTERY_SAMPLE_MS));
+    }
+}
+
+esp_err_t app_display_start_battery(void)
+{
+    return xTaskCreate(battery_task, "ticker_battery", BATTERY_STACK_BYTES, NULL,
+                       tskIDLE_PRIORITY + 1, NULL) == pdPASS ? ESP_OK : ESP_ERR_NO_MEM;
+}
+
+int app_display_battery_percent(void)
+{
+    return atomic_load_explicit(&battery_percent, memory_order_relaxed);
+}
 
 static bool orientation_candidate(float accel_x, float accel_y, float accel_z,
                                   bsp_display_rotation_t *out)

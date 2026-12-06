@@ -53,9 +53,17 @@ static void select_period(ticker_period_t next)
     dirty = true;
 }
 
+static int battery_percent(void)
+{
+    return 65;
+}
+
 esp_gsp_err_t gsp_bridge_app_init(esp_gsp_handle_t ui)
 {
-    return app_ticker_create(ui, (ticker_source_t){read_quote, refresh, select_period}, &ticker);
+    return app_ticker_create(ui, (ticker_source_t){
+        .read = read_quote, .refresh = refresh, .select_period = select_period,
+        .battery_percent = battery_percent,
+    }, &ticker);
 }
 
 void gsp_bridge_app_deinit(esp_gsp_handle_t ui)

@@ -31,6 +31,7 @@ typedef struct {
     bool (*read)(ticker_snapshot_t *out);
     void (*refresh)(void);
     void (*select_period)(ticker_period_t period);
+    int (*battery_percent)(void);
 } ticker_source_t;
 
 typedef struct app_ticker app_ticker_t;

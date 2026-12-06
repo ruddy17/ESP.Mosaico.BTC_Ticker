@@ -9,7 +9,8 @@
 #include "bundle_gsp.h"
 
 enum { CHART_X = 0, CHART_Y = 231, CHART_WIDTH = 480, CHART_HEIGHT = 165,
-       PLOT_INSET = 5, GRID_STEP = 39, NO_SELECTION = -1 };
+    PLOT_INSET = 5, GRID_STEP = 39, NO_SELECTION = -1,
+    STATUS_PENDING = 0xf2ca55, STATUS_LIVE = 0x59dc99, STATUS_OFFLINE = 0xfa747d };
 
 typedef struct {
     int top, bottom, body_top, body_bottom;
@@ -25,6 +26,8 @@ struct app_ticker {
     unsigned chart_count;
     ticker_period_t period;
     int selected;
+    unsigned battery_bars;
+    uint32_t status_color;
     bool pointer_down, scrubbing, chart_dirty;
 };
 
@@ -66,12 +69,15 @@ static void draw_chart(const esp_gsp_canvas_surface_t *surface, void *context)
     for (unsigned hour = 0; hour < ticker->chart_count; ++hour) {
         const candle_pixels_t *bar = &ticker->chart[hour];
         const int x = (2 * hour + 1) * CHART_WIDTH / (2 * ticker->chart_count);
+        uint32_t color = bar->color;
         if ((int)hour == ticker->selected) {
             fill_chart_rect(surface, x - 6, 0, x + 6, CHART_HEIGHT, 0x303437);
+        } else if (ticker->selected != NO_SELECTION) {
+            color -= (color & 0xfcfcfc) >> 2;
         }
-        fill_chart_rect(surface, x - 1, bar->top, x + 1, bar->bottom + 1, bar->color);
+        fill_chart_rect(surface, x - 1, bar->top, x + 1, bar->bottom + 1, color);
         const int end = bar->body_bottom + (bar->body_top == bar->body_bottom ? 2 : 1);
-        fill_chart_rect(surface, x - 4, bar->body_top, x + 4, end, bar->color);
+        fill_chart_rect(surface, x - 4, bar->body_top, x + 4, end, color);
     }
 }
 
@@ -167,27 +173,46 @@ static void on_pointer(esp_gsp_handle_t ui, int32_t x, int32_t y, bool pressed, 
     }
 }
 
+static void set_status(esp_gsp_handle_t ui, app_ticker_t *ticker, uint32_t color)
+{
+    if (ticker->status_color != color && gsp_btc_ticker_status_set_color_rgb888(ui, color) == ESP_GSP_OK) {
+        ticker->status_color = color;
+    }
+}
+
+static void update_battery(esp_gsp_handle_t ui, app_ticker_t *ticker)
+{
+    if (!ticker->source.battery_percent) return;
+    const int percent = ticker->source.battery_percent();
+    const unsigned bars = percent > 0 && percent <= 100 ? (percent + 24) / 25 : 0;
+    if (bars == ticker->battery_bars) return;
+    static esp_err_t (*const segments[])(esp_gsp_handle_t, uint32_t) = {
+        gsp_btc_ticker_battery_1_set_color_rgb888, gsp_btc_ticker_battery_2_set_color_rgb888,
+        gsp_btc_ticker_battery_3_set_color_rgb888, gsp_btc_ticker_battery_4_set_color_rgb888,
+    };
+    for (unsigned segment = 0; segment < sizeof(segments) / sizeof(segments[0]); ++segment) {
+        if (segments[segment](ui, segment < bars ? 0x9ab0a6 : 0) != ESP_GSP_OK) return;
+    }
+    ticker->battery_bars = bars;
+}
+
 static void render(esp_gsp_handle_t ui, void *context)
 {
     app_ticker_t *ticker = context;
     ticker_snapshot_t *quote = &ticker->snapshot;
     if (ticker->chart_dirty) redraw_chart(ui, ticker);
+    update_battery(ui, ticker);
     if (!ticker->source.read(quote)) {
         return;
     }
-    const char *status = "CONNECTING";
-    switch (quote->status) {
-    case TICKER_NO_WIFI: status = "SET UP WIFI"; break;
-    case TICKER_LOADING: status = "UPDATING"; break;
-    case TICKER_LIVE: status = "LIVE"; break;
-    case TICKER_OFFLINE: status = quote->has_quote ? "STALE" : "OFFLINE"; break;
-    case TICKER_DEMO: status = "DEMO"; break;
-    default: break;
+    uint32_t status = STATUS_PENDING;
+    if (quote->status == TICKER_NO_WIFI || (quote->status == TICKER_OFFLINE && !quote->has_quote)) {
+        status = STATUS_OFFLINE;
+    } else if ((quote->status == TICKER_LIVE || quote->status == TICKER_DEMO) &&
+               quote->period == ticker->period) {
+        status = STATUS_LIVE;
     }
-    if (quote->has_quote && quote->period != ticker->period) {
-        status = quote->status == TICKER_OFFLINE ? "NO HISTORY" : "UPDATING";
-    }
-    gsp_btc_ticker_status_set_text(ui, status);
+    set_status(ui, ticker, status);
     if (!quote->has_quote) {
         return;
     }
@@ -228,7 +253,7 @@ static void on_event(esp_gsp_handle_t ui, const esp_gsp_event_t *event, void *co
             gsp_btc_ticker_low_set_text(ui, "LO --");
             gsp_btc_ticker_high_set_text(ui, "HI --");
         }
-        gsp_btc_ticker_status_set_text(ui, "UPDATING");
+        set_status(ui, ticker, STATUS_PENDING);
         ticker->source.select_period(ticker->period);
     }
 }
@@ -243,6 +268,7 @@ esp_gsp_err_t app_ticker_create(esp_gsp_handle_t ui, ticker_source_t source, app
     ticker->ui = ui;
     ticker->source = source;
     ticker->selected = NO_SELECTION;
+    ticker->status_color = STATUS_PENDING;
     esp_gsp_err_t err = esp_gsp_on_event(ui, on_event, ticker);
     if (err != ESP_GSP_OK) {
         free(ticker);

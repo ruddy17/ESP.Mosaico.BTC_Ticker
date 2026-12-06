@@ -17,8 +17,8 @@ relative paths to the SDK tools and BSP resolve. From the workspace root:
 git clone https://github.com/ruddy17/ESP.Mosaico.BTC_Ticker.git projects/btc_ticker
 ```
 
-Download [Tenby Five](https://www.dafont.com/tenby-five.font) separately and save
-its OTF as `projects/btc_ticker/components/app_hello/ui/fonts/tenby-five.otf`.
+Obtain [Jet Set Regular by Captain Falcon](https://www.dafont.com/jet-set.font) as
+`projects/btc_ticker/components/app_hello/ui/fonts/jet-set.ttf`.
 The font is required to compile the GSP 1.5.1 scene and is not bundled here.
 Then run the simulator from the workspace root:
 

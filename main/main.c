@@ -41,6 +41,8 @@ void app_main(void)
     ticker_source_t source;
     const esp_err_t market_err = app_market_start(&source);
     if (market_err == ESP_OK) {
+        ESP_ERROR_CHECK_WITHOUT_ABORT(app_display_start_battery());
+        source.battery_percent = app_display_battery_percent;
         ESP_ERROR_CHECK_WITHOUT_ABORT(app_ticker_create(application.ui, source, &application.ticker));
     } else {
         ESP_LOGE(TAG, "Market source failed to start: %s", esp_err_to_name(market_err));

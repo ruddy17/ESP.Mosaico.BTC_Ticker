@@ -50,9 +50,10 @@ __pycache__/
 .DS_Store
 Thumbs.db
 
-# Local display fonts; obtain Tenby Five separately for builds.
+# Local display fonts; obtain the active price font separately for builds.
 /components/app_hello/ui/fonts/ASTRONAU.TTF
 /components/app_hello/ui/fonts/G7_Cube_5.ttf
 /components/app_hello/ui/fonts/tenby-five.otf
+/components/app_hello/ui/fonts/jet-set.ttf
 
 # Keep sdkconfig*.defaults, idf_component.yml and redistributable assets versioned.
