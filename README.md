@@ -5,7 +5,7 @@ candlesticks. Drag across the chart to see a candle's closing price. The device
 uses Coinbase BTC/USD with a Binance BTC/USDT fallback, and the PC simulator
 uses demo data. See [release notes](RELEASE.md) for details.
 
-![BTC Ticker on ESP-Mosaico](dist/btc-ticker-tenby-device.png)
+![BTC Ticker on ESP-Mosaico](dist/btc-ticker-1.3.0-device.png)
 
 ## Setup
 
